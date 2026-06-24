@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AS Gentleman Barber | Ljubljana</title>
+  <meta name="description" content="Premium brivnica v Ljubljani. Moderne fade frizure, urejanje brade in klasični rezi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #080808; --dark: #101010; --card: #161616;
+      --border: #242424; --gold: #c9a84c; --gold-lt: #e0c06a;
+      --cream: #f0ebe0; --gray: #777; --white: #fff;
+      --fd: 'Playfair Display', serif; --fb: 'Inter', sans-serif; --fh: 'Bebas Neue', cursive;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--black); color: var(--cream); font-family: var(--fb); line-height: 1.6; overflow-x: hidden; cursor: none; }
+
+    /* ── INTRO LOADER ── */
+    #intro {
+      position: fixed; inset: 0; z-index: 10000;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 2.5rem;
+      transition: clip-path 0.9s var(--ease), opacity 0.5s ease;
+      clip-path: inset(0 0 0 0);
+    }
+    #intro.done { clip-path: inset(0 0 100% 0); opacity: 0; pointer-events: none; }
+    .intro-letters { display: flex; gap: 0.15em; }
+    .il {
+      font-family: var(--fh); font-size: clamp(4rem, 12vw, 9rem); color: var(--white); line-height: 1;
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+    .il.in { opacity: 1; transform: none; }
+    .il:nth-child(1){transition-delay:0s} .il:nth-child(2){transition-delay:.07s}
+    .il:nth-child(3){transition-delay:.14s} .il:nth-child(4){transition-delay:.21s}
+    .intro-sub {
+      font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold);
+      opacity: 0; transition: opacity 0.6s ease 0.5s;
+    }
+    .intro-sub.in { opacity: 1; }
+    .intro-bar {
+      width: 200px; height: 1px; background: var(--border); position: relative; overflow: hidden;
+    }
+    .intro-bar-fill {
+      position: absolute; left: 0; top: 0; height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      width: 0; transition: width 2s ease;
+      box-shadow: 0 0 8px rgba(201,168,76,0.7);
+    }
+    .intro-bar-fill.run { width: 100%; }
+
+    /* ── GRAIN TEXTURE ── */
+    .grain {
+      position: fixed; inset: -100px; width: calc(100% + 200px); height: calc(100% + 200px);
+      opacity: 0.038; pointer-events: none; z-index: 9500;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      animation: grn 0.4s steps(1) infinite;
+    }
+    @keyframes grn {
+      0%{transform:translate(0,0)} 20%{transform:translate(-6%,-4%)} 40%{transform:translate(4%,6%)}
+      60%{transform:translate(-4%,2%)} 80%{transform:translate(6%,-6%)} 100%{transform:translate(0,0)}
+    }
+
+    /* ── SCROLL PROGRESS ── */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 2px; z-index: 2001;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      width: 0; box-shadow: 0 0 10px rgba(201,168,76,.8);
+    }
+
+    /* ── PLUS DECORATIONS ── */
+    .plus-deco {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .pd {
+      position: absolute; font-family: var(--fh); font-size: 1.4rem; color: rgba(201,168,76,0.18);
+      user-select: none; animation: plsFlt var(--d,6s) ease-in-out infinite alternate;
+    }
+    @keyframes plsFlt {
+      from { transform: translateY(0) rotate(0deg); opacity: 0.18; }
+      to   { transform: translateY(-12px) rotate(15deg); opacity: 0.4; }
+    }
+
+    /* ── CURSOR ── */
+    .cursor {
+      width: 10px; height: 10px; background: var(--gold); border-radius: 50%;
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%); transition: width .3s, height .3s, background .3s;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px; border: 1px solid rgba(201,168,76,.6); border-radius: 50%;
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%); opacity: .7;
+    }
+    .cursor.big { width: 18px; height: 18px; background: var(--gold-lt); }
+    .cursor-ring.big { width: 56px; height: 56px; opacity: .2; }
+
+    /* cursor trail dots */
+    .trail-dot {
+      position: fixed; width: 4px; height: 4px; border-radius: 50%;
+      background: var(--gold); pointer-events: none; z-index: 9997;
+      transform: translate(-50%,-50%); transition: opacity 0.4s;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 1.5rem 4rem; display: flex; align-items: center; justify-content: space-between;
+      transition: background .4s, padding .4s;
+    }
+    nav.scrolled { background: rgba(8,8,8,.96); backdrop-filter: blur(24px); padding: 1rem 4rem; border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
+    .nav-logo-icon {
+      width: 40px; height: 40px; border: 1.5px solid var(--gold); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .6s, box-shadow .4s;
+    }
+    .nav-logo:hover .nav-logo-icon { transform: rotate(180deg); box-shadow: 0 0 18px rgba(201,168,76,.4); }
+    .nav-logo-icon svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.2; }
+    .nav-logo-text { font-family: var(--fd); font-size: 1.1rem; font-weight: 700; color: var(--white); letter-spacing: .05em; }
+    .nav-logo-text span { color: var(--gold); }
+    .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--cream); text-decoration: none; font-size: .78rem; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase; position: relative; transition: color .3s;
+    }
+    .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--gold); transition: width .35s var(--ease); }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-book { background: var(--gold) !important; color: var(--black) !important; padding: .55rem 1.4rem !important; font-weight: 600 !important; transition: background .3s, transform .2s, box-shadow .3s !important; }
+    .nav-book::after { display: none !important; }
+    .nav-book:hover { background: var(--gold-lt) !important; transform: translateY(-2px) !important; box-shadow: 0 6px 22px rgba(201,168,76,.3) !important; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 26px; height: 2px; background: var(--cream); transition: .4s; }
+    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .mobile-menu { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(8,8,8,.98); backdrop-filter: blur(20px); flex-direction: column; align-items: center; justify-content: center; gap: 3rem; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--cream); text-decoration: none; font-family: var(--fd); font-size: 2.4rem; transition: color .3s; }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ── HERO ── */
+    #hero { height: 100vh; min-height: 700px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .hero-bg { position: absolute; inset: 0; background: url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1800&q=80') center/cover no-repeat; transform: scale(1.1); transition: transform 10s ease; will-change: transform; }
+    .hero-bg.loaded { transform: scale(1.04); }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(8,8,8,.9) 0%, rgba(8,8,8,.45) 55%, rgba(8,8,8,.8) 100%); }
+    .hero-orbs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(201,168,76,.1) 0%, transparent 70%); animation: orbF var(--d,8s) ease-in-out infinite alternate; }
+    .orb:nth-child(1){width:500px;height:500px;top:-150px;right:5%;--d:8s}
+    .orb:nth-child(2){width:300px;height:300px;bottom:15%;left:3%;--d:11s;animation-delay:-4s}
+    .orb:nth-child(3){width:200px;height:200px;top:35%;right:18%;--d:6s;animation-delay:-6s}
+    @keyframes orbF { from{transform:translateY(0) scale(1);opacity:.4} to{transform:translateY(-40px) scale(1.12);opacity:.9} }
+    .hero-depth-text { position: absolute; font-family: var(--fh); font-size: clamp(8rem,22vw,20rem); color: rgba(255,255,255,.02); pointer-events: none; user-select: none; white-space: nowrap; top: 50%; left: 50%; transform: translate(-50%,-50%); will-change: transform; }
+    .hero-content { position: relative; z-index: 2; max-width: 900px; padding: 0 2rem; text-align: center; }
+    .hero-badge { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--gold); color: var(--gold); font-size: .68rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; padding: .4rem 1.2rem; margin-bottom: 2rem; opacity: 0; transform: translateY(20px); animation: fUp .8s .3s forwards; }
+    .hero-title { font-family: var(--fh); font-size: clamp(4rem,10vw,9rem); line-height: .9; letter-spacing: .02em; color: var(--white); opacity: 0; transform: translateY(30px); animation: fUp .9s .5s forwards; }
+    .hero-title .g { color: var(--gold); }
+    .hero-sub { margin-top: 1.5rem; font-size: clamp(.95rem,2vw,1.1rem); color: rgba(240,235,224,.68); font-weight: 300; letter-spacing: .03em; opacity: 0; transform: translateY(20px); animation: fUp .9s .7s forwards; }
+    .hero-ctas { margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; opacity: 0; transform: translateY(20px); animation: fUp .9s .9s forwards; }
+    .btn-p { background: var(--gold); color: var(--black); padding: .9rem 2.2rem; font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; text-decoration: none; border: 2px solid var(--gold); transition: .4s var(--ease); display: inline-block; position: relative; overflow: hidden; }
+    .btn-p span { position: relative; z-index: 1; }
+    .btn-p::before { content: ''; position: absolute; inset: 0; background: var(--black); transform: translateX(-101%); transition: transform .4s var(--ease); }
+    .btn-p:hover::before { transform: translateX(0); }
+    .btn-p:hover { color: var(--gold); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(201,168,76,.3); }
+    .btn-o { background: transparent; color: var(--cream); padding: .9rem 2.2rem; font-size: .78rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; text-decoration: none; border: 2px solid rgba(240,235,224,.3); transition: .4s; display: inline-block; }
+    .btn-o:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-3px); }
+    .hero-scroll { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .5rem; color: var(--gray); font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; animation: bnc 2.5s infinite; }
+    .hero-scroll svg { width: 18px; height: 18px; stroke: var(--gray); fill: none; }
+    .hero-stats { position: absolute; bottom: 0; left: 0; right: 0; display: flex; border-top: 1px solid var(--border); opacity: 0; animation: fIn 1s 1.2s forwards; }
+    .hero-stat { flex: 1; padding: 1.4rem; text-align: center; border-right: 1px solid var(--border); background: rgba(8,8,8,.72); backdrop-filter: blur(12px); transition: background .3s; }
+    .hero-stat:hover { background: rgba(22,22,22,.85); }
+    .hero-stat:last-child { border-right: none; }
+    .stat-num { font-family: var(--fh); font-size: 2.1rem; color: var(--gold); line-height: 1; }
+    .stat-lbl { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gray); margin-top: .2rem; }
+
+    /* ── CURVED DIVIDER ── */
+    .curve-div { display: block; line-height: 0; overflow: hidden; }
+    .curve-div svg { display: block; width: 100%; }
+
+    /* ── MARQUEE ── */
+    .marquee-strip { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1rem 0; background: var(--dark); white-space: nowrap; }
+    .marquee-track { display: inline-flex; width: max-content; animation: mqv 30s linear infinite; }
+    .marquee-track:hover { animation-play-state: paused; }
+    .mq-item { display: inline-flex; align-items: center; gap: 1.5rem; padding: 0 1.5rem; font-family: var(--fh); font-size: .85rem; letter-spacing: .25em; color: var(--gray); transition: color .3s; }
+    .mq-item:hover { color: var(--gold); }
+    .mq-dot { color: var(--gold); font-size: 1.3rem; line-height: 1; }
+    @keyframes mqv { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── SECTION COMMONS ── */
+    section { padding: 8rem 4rem; }
+    .sec-num { font-family: var(--fh); font-size: clamp(5rem,12vw,10rem); color: rgba(201,168,76,.06); line-height: 1; position: absolute; top: 2rem; right: 4rem; user-select: none; pointer-events: none; }
+    .sec-label { display: inline-flex; align-items: center; gap: .75rem; font-size: .68rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; opacity: 0; transform: translateX(-20px); transition: opacity .6s, transform .6s; }
+    .sec-label.vis { opacity: 1; transform: none; }
+    .sec-label::before { content: ''; display: block; width: 28px; height: 1px; background: var(--gold); }
+    .sec-title { font-family: var(--fd); font-size: clamp(2rem,4vw,3.2rem); font-weight: 700; line-height: 1.15; color: var(--white); }
+    .sec-title .g { color: var(--gold); }
+    .sec-desc { color: var(--gray); font-size: .97rem; max-width: 520px; margin-top: 1rem; line-height: 1.8; }
+
+    /* ── SCRAMBLE HEADING ── */
+    .scramble { display: block; }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .rv-up   { opacity:0; transform:translateY(50px); transition:opacity .8s var(--ease), transform .8s var(--ease); }
+    .rv-3d   { opacity:0; transform:perspective(900px) rotateX(12deg) translateY(50px) scale(.97); transition:opacity .85s var(--ease), transform .85s var(--ease); transform-origin:center bottom; }
+    .rv-l    { opacity:0; transform:perspective(900px) rotateY(18deg) translateX(-60px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
+    .rv-r    { opacity:0; transform:perspective(900px) rotateY(-18deg) translateX(60px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
+    .rv-up.vis,.rv-3d.vis { opacity:1; transform:none; }
+    .rv-l.vis { opacity:1; transform:perspective(900px) rotateY(0deg) translateX(0); }
+    .rv-r.vis { opacity:1; transform:perspective(900px) rotateY(0deg) translateX(0); }
+    .d1{transition-delay:.08s} .d2{transition-delay:.16s} .d3{transition-delay:.24s}
+    .d4{transition-delay:.32s} .d5{transition-delay:.40s} .d6{transition-delay:.48s}
+
+    /* word reveal */
+    .wr { overflow: hidden; display: block; }
+    .wr-w { display: inline-block; transform: translateY(110%); transition: transform .75s var(--ease); padding-right: .22em; }
+    .wr.vis .wr-w { transform: translateY(0); }
+    .wr.vis .wr-w:nth-child(2){transition-delay:.08s}
+    .wr.vis .wr-w:nth-child(3){transition-delay:.16s}
+    .wr.vis .wr-w:nth-child(4){transition-delay:.24s}
+    .wr.vis .wr-w:nth-child(5){transition-delay:.32s}
+    .wr.vis .wr-w:nth-child(6){transition-delay:.40s}
+
+    /* ── SERVICES ── */
+    #services { background: var(--dark); position: relative; }
+    .services-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 1.5px; background: var(--border); }
+    .service-card {
+      background: var(--card); padding: 2.5rem 2rem; position: relative; overflow: hidden;
+      transform-style: preserve-3d; transition: background .3s, transform .15s ease-out, box-shadow .3s;
+      cursor: none; will-change: transform;
+    }
+    .service-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg,transparent,var(--gold),transparent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+    .service-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(201,168,76,.08) 0%, transparent 55%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .service-card:hover { background: #1a1a1a; box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(201,168,76,.1); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover::after { opacity: 1; }
+    .svc-icon { width: 50px; height: 50px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; transition: border-color .3s, transform .4s, box-shadow .3s; }
+    .service-card:hover .svc-icon { border-color: var(--gold); transform: rotateY(15deg) translateZ(8px); box-shadow: 0 0 20px rgba(201,168,76,.2); }
+    .svc-icon svg { width: 24px; height: 24px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .svc-name { font-family: var(--fd); font-size: 1.25rem; font-weight: 700; color: var(--white); margin-bottom: .5rem; }
+    .svc-desc { font-size: .85rem; color: var(--gray); line-height: 1.7; margin-bottom: 1.5rem; }
+    .svc-price { display: flex; align-items: baseline; gap: .25rem; }
+    .p-from { font-size: .68rem; color: var(--gray); letter-spacing: .1em; text-transform: uppercase; }
+    .p-num { font-family: var(--fh); font-size: 2rem; color: var(--gold); line-height: 1; }
+    .p-cur { font-size: .9rem; color: var(--gold); }
+    .p-dur { margin-left: auto; font-size: .68rem; color: var(--gray); align-self: flex-end; }
+
+    /* ── CURVE between services and about ── */
+    .curve-dark-to-black svg { fill: var(--black); }
+    .curve-black-to-dark svg { fill: var(--dark); }
+
+    /* ── ABOUT ── */
+    #about { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+    .about-img-wrap { position: relative; }
+    .about-img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; transition: transform 6s ease; }
+    .about-img-wrap:hover .about-img { transform: scale(1.03); }
+    .about-img-accent { position: absolute; bottom: -2rem; right: -2rem; width: 58%; aspect-ratio: 1; border: 18px solid var(--black); background: url('https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=600&q=80') center/cover; transition: transform .5s; }
+    .about-img-wrap:hover .about-img-accent { transform: translate(-5px,-5px); }
+    .about-badge { position: absolute; top: 2rem; left: -2rem; background: var(--gold); color: var(--black); padding: 1.5rem; text-align: center; transform: rotate(-3deg); transition: transform .4s; }
+    .about-img-wrap:hover .about-badge { transform: rotate(0deg) scale(1.05); }
+    .about-badge-num { font-family: var(--fh); font-size: 2.4rem; line-height: 1; }
+    .about-badge-txt { font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .about-list { margin-top: 2rem; list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+    .about-list li { display: flex; align-items: flex-start; gap: 1rem; font-size: .88rem; color: var(--gray); opacity: 0; transform: translateX(20px); transition: opacity .5s, transform .5s; }
+    .about-list li.vis { opacity: 1; transform: none; }
+    .about-list li:nth-child(2){transition-delay:.1s} .about-list li:nth-child(3){transition-delay:.2s} .about-list li:nth-child(4){transition-delay:.3s}
+    .about-list li::before { content: ''; display: block; flex-shrink: 0; width: 5px; height: 5px; background: var(--gold); border-radius: 50%; margin-top: .55rem; }
+    .about-list li strong { color: var(--cream); }
+
+    /* ── TEAM ── */
+    #team { background: var(--dark); padding-top: 0; position: relative; }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 2px; background: var(--border); max-width: 1200px; margin: 0 auto; }
+    .team-card { background: var(--card); position: relative; overflow: hidden; cursor: none; }
+    .team-img-wrap { position: relative; overflow: hidden; aspect-ratio: 3/4; }
+    .team-img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), filter .5s; filter: grayscale(25%); }
+    .team-card:hover .team-img { transform: scale(1.07); filter: grayscale(0); }
+    .team-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,8,8,.92) 0%, transparent 55%); }
+    .team-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem; transform: translateY(4px); transition: transform .4s; }
+    .team-card:hover .team-info { transform: none; }
+    .team-role { font-size: .63rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: .4rem; }
+    .team-name { font-family: var(--fd); font-size: 1.55rem; font-weight: 700; color: var(--white); }
+    .team-exp { font-size: .78rem; color: rgba(240,235,224,.55); margin-top: .3rem; }
+    .team-socials { position: absolute; top: 1.5rem; right: 1.5rem; opacity: 0; transform: translateX(20px); transition: .4s; }
+    .team-card:hover .team-socials { opacity: 1; transform: none; }
+    .tsb { width: 36px; height: 36px; background: rgba(8,8,8,.8); backdrop-filter: blur(10px); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-decoration: none; transition: background .3s, border-color .3s, transform .2s; }
+    .tsb:hover { background: var(--gold); border-color: var(--gold); transform: scale(1.1); }
+    .tsb svg { width: 15px; height: 15px; stroke: var(--cream); fill: none; stroke-width: 1.5; }
+    .tsb:hover svg { stroke: var(--black); }
+    .team-specs { padding: 1.4rem 2rem; display: flex; flex-wrap: wrap; gap: .45rem; }
+    .spec-tag { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--border); color: var(--gray); padding: .28rem .7rem; transition: border-color .3s, color .3s, transform .3s; }
+    .team-card:hover .spec-tag { border-color: rgba(201,168,76,.3); color: var(--cream); }
+    .team-card:hover .spec-tag:nth-child(1){transform:translateY(-2px);transition-delay:.05s}
+    .team-card:hover .spec-tag:nth-child(2){transform:translateY(-2px);transition-delay:.10s}
+    .team-card:hover .spec-tag:nth-child(3){transform:translateY(-2px);transition-delay:.15s}
+    .team-card:hover .spec-tag:nth-child(4){transform:translateY(-2px);transition-delay:.20s}
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { background: var(--black); overflow: hidden; position: relative; }
+    .testi-track-wrap { overflow: hidden; margin-top: 3rem; }
+    .testi-track { display: flex; gap: 1.5rem; animation: testiScroll 28s linear infinite; width: max-content; }
+    .testi-track:hover { animation-play-state: paused; }
+    @keyframes testiScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .testi-card {
+      flex: 0 0 360px; background: var(--card); padding: 2rem; border: 1px solid var(--border);
+      position: relative; transition: border-color .3s, transform .3s, box-shadow .3s;
+      transform-style: preserve-3d;
+    }
+    .testi-card:hover { border-color: rgba(201,168,76,.3); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    .testi-stars { display: flex; gap: .25rem; margin-bottom: 1rem; }
+    .testi-stars svg { width: 14px; height: 14px; fill: var(--gold); }
+    .testi-text { font-size: .88rem; color: var(--gray); line-height: 1.75; margin-bottom: 1.5rem; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: .75rem; }
+    .testi-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 1.5px solid var(--border); flex-shrink: 0; }
+    .testi-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .testi-name { font-size: .8rem; font-weight: 600; color: var(--cream); }
+    .testi-via { font-size: .68rem; color: var(--gray); letter-spacing: .05em; }
+    .testi-quote { position: absolute; top: 1.5rem; right: 1.5rem; font-family: var(--fd); font-size: 3rem; color: rgba(201,168,76,.1); line-height: 1; }
+
+    /* ── HORIZONTAL GALLERY ── */
+    #gallery { position: relative; }
+    .gallery-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; background: var(--black); }
+    .gallery-track { display: flex; gap: 1rem; padding: 0 4rem; will-change: transform; align-items: center; }
+    .gallery-header-panel { flex: 0 0 380px; padding-right: 4rem; }
+    .gal-slide { flex: 0 0 auto; overflow: hidden; position: relative; cursor: none; }
+    .gal-slide:nth-child(even) { height: 55vh; }
+    .gal-slide:nth-child(odd)  { height: 70vh; }
+    .gal-slide:first-child { height: auto; }
+    .gal-slide img { height: 100%; width: auto; min-width: 280px; max-width: 500px; object-fit: cover; display: block; transition: transform .7s var(--ease), filter .5s; filter: brightness(.82) grayscale(15%); }
+    .gal-slide:hover img { transform: scale(1.06); filter: brightness(1) grayscale(0); }
+    .gal-slide-overlay { position: absolute; inset: 0; background: rgba(201,168,76,0); display: flex; align-items: center; justify-content: center; transition: background .4s; }
+    .gal-slide-overlay svg { width: 30px; height: 30px; stroke: var(--white); fill: none; opacity: 0; transition: opacity .4s, transform .4s; transform: scale(.7); }
+    .gal-slide:hover .gal-slide-overlay { background: rgba(201,168,76,.12); }
+    .gal-slide:hover .gal-slide-overlay svg { opacity: 1; transform: scale(1); }
+    .gallery-progress { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 1rem; }
+    .gp-bar { width: 200px; height: 1px; background: var(--border); position: relative; }
+    .gp-fill { position: absolute; left: 0; top: 0; height: 100%; background: var(--gold); width: 0; transition: width .1s linear; box-shadow: 0 0 6px rgba(201,168,76,.6); }
+    .gp-label { font-size: .62rem; letter-spacing: .15em; color: var(--gray); }
+
+    /* Lightbox */
+    .lightbox { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.96); backdrop-filter: blur(12px); align-items: center; justify-content: center; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; transition: opacity .2s; }
+    .lb-close { position: absolute; top: 2rem; right: 2rem; background: none; border: 1px solid var(--border); color: var(--cream); width: 44px; height: 44px; cursor: none; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: border-color .3s, color .3s, transform .3s; }
+    .lb-close:hover { border-color: var(--gold); color: var(--gold); transform: rotate(90deg); }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(201,168,76,.1); border: 1px solid var(--gold); color: var(--gold); width: 50px; height: 50px; cursor: none; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; transition: background .3s, transform .2s; }
+    .lb-nav:hover { background: var(--gold); color: var(--black); transform: translateY(-50%) scale(1.1); }
+    .lb-prev { left: 2rem; } .lb-next { right: 2rem; }
+
+    /* ── BOOKING ── */
+    #booking { background: var(--dark); position: relative; overflow: hidden; }
+    #booking::before { content: 'BOOK'; position: absolute; font-family: var(--fh); font-size: 20vw; color: rgba(255,255,255,.016); top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none; white-space: nowrap; }
+    .booking-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; position: relative; }
+    .booking-info h2 { font-family: var(--fd); font-size: clamp(2rem,3.5vw,3rem); font-weight: 700; color: var(--white); margin-bottom: 1rem; }
+    .booking-info h2 span { color: var(--gold); }
+    .booking-info p { color: var(--gray); line-height: 1.8; margin-bottom: 2rem; }
+    .bk-hours { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+    .bk-hours li { display: flex; justify-content: space-between; padding-bottom: .75rem; border-bottom: 1px solid var(--border); font-size: .87rem; }
+    .bk-hours li .day { color: var(--gray); } .bk-hours li .time { color: var(--cream); font-weight: 500; } .bk-hours li .closed { color: #444; }
+    .booking-form { background: var(--card); padding: 3rem; border: 1px solid var(--border); transition: transform .2s ease-out, box-shadow .2s; transform-style: preserve-3d; will-change: transform; }
+    .booking-form:hover { box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(201,168,76,.08); }
+    .form-title { font-family: var(--fd); font-size: 1.5rem; color: var(--white); margin-bottom: 2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+    .form-group label { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gray); }
+    .form-group input, .form-group select, .form-group textarea { background: var(--dark); border: 1px solid var(--border); color: var(--cream); padding: .85rem 1rem; font-family: var(--fb); font-size: .88rem; transition: border-color .3s, box-shadow .3s; appearance: none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.08); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group select option { background: var(--dark); }
+    .form-submit { width: 100%; padding: 1rem; background: var(--gold); color: var(--black); border: none; font-family: var(--fb); font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; cursor: none; transition: .4s var(--ease); position: relative; overflow: hidden; }
+    .form-submit span { position: relative; z-index: 1; }
+    .form-submit::before { content: ''; position: absolute; inset: 0; background: var(--black); transform: translateX(-101%); transition: transform .4s var(--ease); }
+    .form-submit:hover::before { transform: translateX(0); }
+    .form-submit:hover { color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,.3); }
+    .form-note { text-align: center; font-size: .73rem; color: var(--gray); margin-top: 1rem; }
+    .form-success { display: none; text-align: center; padding: 2rem; }
+    .form-success svg { width: 48px; height: 48px; stroke: var(--gold); fill: none; margin-bottom: 1rem; }
+    .form-success h3 { color: var(--white); font-family: var(--fd); font-size: 1.5rem; }
+    .form-success p { color: var(--gray); margin-top: .5rem; font-size: .88rem; }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--black); padding-bottom: 0; position: relative; }
+    .contact-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+    .contact-details { display: flex; flex-direction: column; gap: 2.5rem; }
+    .contact-item { display: flex; align-items: flex-start; gap: 1.25rem; transition: transform .3s; }
+    .contact-item:hover { transform: translateX(6px); }
+    .ci-icon { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; transition: border-color .3s, transform .3s, box-shadow .3s; }
+    .contact-item:hover .ci-icon { border-color: var(--gold); transform: rotate(15deg); box-shadow: 0 0 16px rgba(201,168,76,.2); }
+    .ci-icon svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .ci-title { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gray); margin-bottom: .4rem; }
+    .ci-val { color: var(--cream); font-size: .93rem; line-height: 1.6; }
+    .ci-val a { color: var(--cream); text-decoration: none; transition: color .3s; }
+    .ci-val a:hover { color: var(--gold); }
+    .contact-map { aspect-ratio: 1; border: 1px solid var(--border); overflow: hidden; transition: transform .4s, box-shadow .4s; }
+    .contact-map:hover { transform: scale(1.01); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    .contact-map iframe { width: 100%; height: 100%; border: none; filter: grayscale(80%) invert(5%); }
+    .social-row { display: flex; gap: 1rem; margin-top: 1rem; }
+    .soc-btn { width: 44px; height: 44px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-decoration: none; transition: background .3s, border-color .3s, transform .3s; }
+    .soc-btn:hover { background: var(--gold); border-color: var(--gold); transform: translateY(-4px) rotate(8deg); }
+    .soc-btn svg { width: 17px; height: 17px; stroke: var(--cream); fill: none; stroke-width: 1.5; }
+    .soc-btn:hover svg { stroke: var(--black); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--dark); border-top: 1px solid var(--border); padding: 3rem 4rem; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+    .footer-logo { font-family: var(--fd); font-size: 1.15rem; font-weight: 700; color: var(--white); }
+    .footer-logo span { color: var(--gold); }
+    .footer-copy { font-size: .78rem; color: var(--gray); }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a { font-size: .73rem; color: var(--gray); text-decoration: none; letter-spacing: .08em; transition: color .3s; }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fUp { to { opacity:1; transform:none; } }
+    @keyframes fIn  { to { opacity:1; } }
+    @keyframes bnc  { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(10px)} }
+
+    /* ── RESPONSIVE ── */
+    .about-text-col { padding: 3rem 0; }
+
+    /* ── 1280px — wide tablets / small desktops ── */
+    @media (max-width:1280px) {
+      .services-grid { grid-template-columns: repeat(3,1fr); }
+      .team-grid     { grid-template-columns: repeat(2,1fr); }
+    }
+
+    /* ── 1024px — tablet landscape ── */
+    @media (max-width:1024px) {
+      section { padding: 6rem 2.5rem; }
+      nav, nav.scrolled { padding: 1.25rem 2.5rem; }
+
+      /* about */
+      #about { grid-template-columns: 1fr; gap: 3rem; max-width: 640px; margin-inline: auto; }
+      .about-img-wrap { max-width: 100%; }
+      .about-badge { left: 0; }
+      .about-img-accent { display: none; }
+
+      /* booking & contact */
+      .booking-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+
+      /* gallery */
+      .gallery-header-panel { display: none; }
+
+      /* footer */
+      footer { padding: 2rem 2.5rem; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+
+      /* team */
+      .team-grid { grid-template-columns: repeat(2,1fr); max-width: 700px; margin-inline: auto; }
+
+      /* services */
+      .services-grid { grid-template-columns: repeat(2,1fr); }
+    }
+
+    /* ── 768px — tablet portrait / large phone ── */
+    @media (max-width:768px) {
+      section { padding: 5rem 1.5rem; }
+      nav, nav.scrolled { padding: 1rem 1.5rem; }
+      .nav-links  { display: none; }
+      .hamburger  { display: flex; }
+
+      /* hero */
+      #hero { min-height: 100svh; }
+      .hero-stats { display: none; }
+      .hero-badge { font-size: .6rem; padding: .35rem 1rem; }
+      .hero-sub   { font-size: .9rem; }
+      .hero-scroll { display: none; }
+
+      /* marquee */
+      .mq-item { font-size: .72rem; padding: 0 1rem; gap: 1rem; }
+
+      /* services */
+      .services-grid { grid-template-columns: 1fr; }
+      .service-card  { padding: 2rem 1.5rem; }
+
+      /* about */
+      #about { max-width: 100%; }
+      .about-img-wrap { max-width: 380px; }
+      .about-badge { top: 1.5rem; left: 0; }
+
+      /* team */
+      .team-grid { grid-template-columns: 1fr; max-width: 400px; }
+
+      /* testimonials */
+      .testi-card { flex: 0 0 290px; padding: 1.5rem; }
+
+      /* gallery — horizontal swipe on mobile */
+      #gallery { height: auto !important; }
+      .gallery-sticky { position: static; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .gallery-sticky::-webkit-scrollbar { display: none; }
+      .gallery-track { transform: none !important; flex-wrap: nowrap; padding: 1.5rem; gap: .75rem; }
+      .gal-slide { scroll-snap-align: start; }
+      .gal-slide:nth-child(even),
+      .gal-slide:nth-child(odd) { height: 56vw; }
+      .gal-slide img { height: 100%; width: auto; min-width: 56vw; max-width: 72vw; }
+      .gallery-progress { display: none; }
+
+      /* booking form */
+      .form-row { grid-template-columns: 1fr; }
+      .booking-form  { padding: 2rem 1.5rem; }
+
+      /* contact map */
+      .contact-map { aspect-ratio: 4/3; }
+
+      /* footer */
+      footer { padding: 2rem 1.5rem; }
+      .footer-links { flex-wrap: wrap; gap: 1rem; }
+
+      /* misc */
+      .sec-num { display: none; }
+      .plus-deco { display: none; }
+    }
+
+    /* ── 480px — phone ── */
+    @media (max-width:480px) {
+      section { padding: 4rem 1.25rem; }
+      nav, nav.scrolled { padding: .9rem 1.25rem; }
+
+      /* cursor off on touch */
+      body   { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+      .trail-dot { display: none; }
+
+      /* hero */
+      .hero-title  { font-size: clamp(2.8rem, 14vw, 3.8rem); letter-spacing: .01em; }
+      .hero-sub    { font-size: .82rem; }
+      .hero-badge  { font-size: .56rem; letter-spacing: .14em; }
+      .hero-ctas   { flex-direction: column; align-items: stretch; text-align: center; }
+      .btn-p, .btn-o { padding: .85rem 1.5rem; font-size: .72rem; }
+
+      /* services */
+      .service-card { padding: 1.75rem 1.25rem; transform: none !important; }
+      .svc-name { font-size: 1.1rem; }
+
+      /* about */
+      .about-img-wrap { max-width: 100%; }
+      .about-text-col { padding: 0; }
+      .about-badge { position: static; transform: none; margin-bottom: 1rem; display: inline-block; }
+      .about-list li { font-size: .82rem; }
+
+      /* team */
+      .team-grid { max-width: 100%; }
+      .team-img-wrap { aspect-ratio: 4/3; }
+
+      /* testimonials */
+      .testi-card { flex: 0 0 82vw; }
+      .testi-text { font-size: .82rem; }
+
+      /* gallery */
+      .gal-slide:nth-child(even),
+      .gal-slide:nth-child(odd) { height: 64vw; }
+      .gal-slide img { min-width: 72vw; max-width: 88vw; }
+
+      /* booking */
+      .booking-form { padding: 1.5rem 1.25rem; }
+      .form-title { font-size: 1.25rem; }
+      .form-group input, .form-group select, .form-group textarea { font-size: .82rem; padding: .75rem .85rem; }
+      .form-submit { padding: .9rem; font-size: .72rem; }
+
+      /* contact */
+      .contact-item { gap: 1rem; }
+      .ci-icon { width: 38px; height: 38px; flex-shrink: 0; }
+      .ci-val { font-size: .85rem; }
+      .contact-map { aspect-ratio: 1; }
+
+      /* footer */
+      .footer-inner { gap: 1rem; }
+      .footer-links { gap: .75rem 1.2rem; }
+      .footer-copy  { font-size: .7rem; }
+
+      /* section labels / numbers */
+      .sec-label { font-size: .6rem; }
+      .sec-title  { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+
+      /* intro */
+      .il { font-size: clamp(3rem, 16vw, 5rem); }
+    }
+
+    /* ── 360px — very small phones ── */
+    @media (max-width:360px) {
+      section { padding: 3.5rem 1rem; }
+      .hero-title { font-size: 2.6rem; }
+      .testi-card { flex: 0 0 88vw; }
+      .gal-slide img { min-width: 80vw; max-width: 94vw; }
+      .booking-form { padding: 1.25rem 1rem; }
+      .mobile-menu a { font-size: 1.8rem; }
+    }
+
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+
+<!-- INTRO LOADER -->
+<div id="intro">
+  <div class="intro-letters">
+    <span class="il">A</span><span class="il">S</span><span class="il">G</span><span class="il">M</span>
+  </div>
+  <div class="intro-sub" id="introSub">AS GENTLEMAN BARBER</div>
+  <div class="intro-bar"><div class="intro-bar-fill" id="introFill"></div></div>
+</div>
+
+<!-- GRAIN -->
+<div class="grain"></div>
+
+<!-- PLUS DECORATIONS -->
+<div class="plus-deco">
+  <span class="pd" style="top:18%;right:4%;--d:7s">+</span>
+  <span class="pd" style="top:48%;left:2.5%;--d:9s;animation-delay:-3s">+</span>
+  <span class="pd" style="bottom:22%;right:7%;--d:6s;animation-delay:-5s">+</span>
+  <span class="pd" style="top:72%;left:5%;--d:8s;animation-delay:-2s">+</span>
+  <span class="pd" style="top:35%;right:12%;--d:11s;animation-delay:-7s">+</span>
+</div>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="sp"></div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="closeMM()">Storitve</a>
+  <a href="#about"    onclick="closeMM()">O nas</a>
+  <a href="#team"     onclick="closeMM()">Ekipa</a>
+  <a href="#gallery"  onclick="closeMM()">Galerija</a>
+  <a href="#booking"  onclick="closeMM()" style="color:var(--gold)">Rezerviraj</a>
+  <a href="#contact"  onclick="closeMM()">Kontakt</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 0v20M2 12h20"/></svg>
+    </div>
+    <span class="nav-logo-text">AS<span>GM</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Storitve</a></li>
+    <li><a href="#about">O nas</a></li>
+    <li><a href="#team">Ekipa</a></li>
+    <li><a href="#gallery">Galerija</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+    <li><a href="#booking" class="nav-book">Rezerviraj</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMM()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+  <div class="hero-depth-text" id="heroDepth">BARBER</div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+      Premium brivnica · Ljubljana
+    </div>
+    <h1 class="hero-title">AS<span class="g">·</span>GENTLEMAN<br>BARBER</h1>
+    <p class="hero-sub">Kjer natančnost sreča stil. Moderne fade frizure, klasični rezi in mojstrsko urejanje brade<br>v srcu Ljubljane.</p>
+    <div class="hero-ctas">
+      <a href="#booking" class="btn-p"><span>Rezerviraj termin</span></a>
+      <a href="#services" class="btn-o">Oglej storitve</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Pomakni
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="stat-num" data-target="9" data-suffix="+">9+</div><div class="stat-lbl">Let izkušenj</div></div>
+    <div class="hero-stat"><div class="stat-num" data-target="2" data-suffix="K+">2K+</div><div class="stat-lbl">Zadovoljnih strank</div></div>
+    <div class="hero-stat"><div class="stat-num" data-target="100" data-suffix="%">100%</div><div class="stat-lbl">Zadovoljstvo</div></div>
+    <div class="hero-stat"><div class="stat-num" data-target="2" data-suffix="">2</div><div class="stat-lbl">Strokovni brivci</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="mq-item">MODERNE FADE <span class="mq-dot">+</span></span>
+    <span class="mq-item">OBLIKOVANJE BRADE <span class="mq-dot">+</span></span>
+    <span class="mq-item">BRITJE Z VROČO BRISAČO <span class="mq-dot">+</span></span>
+    <span class="mq-item">KLASIČNI REZI <span class="mq-dot">+</span></span>
+    <span class="mq-item">SKIN FADE <span class="mq-dot">+</span></span>
+    <span class="mq-item">NATANČNA NEGA <span class="mq-dot">+</span></span>
+    <span class="mq-item">PREMIUM IZDELKI <span class="mq-dot">+</span></span>
+    <span class="mq-item">MODERNE FADE <span class="mq-dot">+</span></span>
+    <span class="mq-item">OBLIKOVANJE BRADE <span class="mq-dot">+</span></span>
+    <span class="mq-item">BRITJE Z VROČO BRISAČO <span class="mq-dot">+</span></span>
+    <span class="mq-item">KLASIČNI REZI <span class="mq-dot">+</span></span>
+    <span class="mq-item">SKIN FADE <span class="mq-dot">+</span></span>
+    <span class="mq-item">NATANČNA NEGA <span class="mq-dot">+</span></span>
+    <span class="mq-item">PREMIUM IZDELKI <span class="mq-dot">+</span></span>
+  </div>
+</div>
+
+<!-- CURVED DIVIDER (hero → services) -->
+<div class="curve-div curve-black-to-dark">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,0 C360,60 1080,60 1440,0 L1440,60 L0,60 Z" fill="#101010"/>
+  </svg>
+</div>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="services">
+  <div class="sec-num">01</div>
+  <div style="max-width:1200px;margin:0 auto 4rem">
+    <div class="sec-label">Kar ponujamo</div>
+    <h2 class="sec-title scramble" data-text="NAŠE STORITVE" style="font-family:var(--fh);font-size:clamp(3rem,7vw,6rem);letter-spacing:.02em">NAŠE STORITVE</h2>
+    <p class="sec-desc rv-up d2">Vsaka storitev je oblikovana z natančnostjo in skrbjo, prilagojena vašemu edinstvenemu stilu.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card rv-3d d1 tilt-card">
+      <div class="svc-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M6 15c0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3-3 1.34-3 3zM18 9v12M18 9c0-1.66-1.34-3-3-3s-3 1.34-3 3 1.34 3 3 3 3-1.34 3-3zM6 3l12 6"/></svg></div>
+      <div class="svc-name">Frizura</div>
+      <div class="svc-desc">Klasičen ali moderen rez, prilagojen obliki vašega obraza. Vključuje posvet in stilizacijo.</div>
+      <div class="svc-price"><span class="p-from">od</span><span class="p-num">18</span><span class="p-cur">€</span><span class="p-dur">~30 min</span></div>
+    </div>
+    <div class="service-card rv-3d d2 tilt-card">
+      <div class="svc-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7c0 1.66-1.34 3-3 3-1.3 0-2.4-.83-2.82-2H4a1 1 0 0 1 0-2h10.18C14.6 4.83 15.7 4 17 4c1.66 0 3 1.34 3 3zM4 13h10.18c.42-1.17 1.52-2 2.82-2 1.66 0 3 1.34 3 3s-1.34 3-3 3c-1.3 0-2.4-.83-2.82-2H4a1 1 0 0 1 0-2z"/></svg></div>
+      <div class="svc-name">Fade rez</div>
+      <div class="svc-desc">Natančen skin, visok, sredinski ali nizek fade. Naš prepoznavni rez za modernega gospoda.</div>
+      <div class="svc-price"><span class="p-from">od</span><span class="p-num">20</span><span class="p-cur">€</span><span class="p-dur">~35 min</span></div>
+    </div>
+    <div class="service-card rv-3d d3 tilt-card">
+      <div class="svc-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4.97 0-9 4-9 9v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3c0-4.97-4.03-9-9-9zM9 17c0 1.66 1.34 3 3 3s3-1.34 3-3"/></svg></div>
+      <div class="svc-name">Urejanje brade</div>
+      <div class="svc-desc">Oblikujte in uredite brado do popolnosti. Vključuje vročo brisačo in premium izdelke.</div>
+      <div class="svc-price"><span class="p-from">od</span><span class="p-num">12</span><span class="p-cur">€</span><span class="p-dur">~20 min</span></div>
+    </div>
+    <div class="service-card rv-3d d4 tilt-card">
+      <div class="svc-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7c-1.5 0-2.5.5-3.5 1.5S15 11 13.5 11 11 10.5 10 9.5 8.5 8 7 8c-1.5 0-2.5.5-3.5 1.5M17 17l-5-5-5 5M12 12v9"/></svg></div>
+      <div class="svc-name">Lasje + brada</div>
+      <div class="svc-desc">Popolna gentlemanska izkušnja. Celoten rez las skupaj z natančnim urejanjem brade.</div>
+      <div class="svc-price"><span class="p-from">od</span><span class="p-num">28</span><span class="p-cur">€</span><span class="p-dur">~55 min</span></div>
+    </div>
+    <div class="service-card rv-3d d5 tilt-card">
+      <div class="svc-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M12 12v4M10 14h4"/></svg></div>
+      <div class="svc-name">Otroški rez</div>
+      <div class="svc-desc">Potrpežljivi in spretni rezi za dečke vseh starosti. Udobna izkušnja za vsakega mladega gosta.</div>
+      <div class="svc-price"><span class="p-from">od</span><span class="p-num">13</span><span class="p-cur">€</span><span class="p-dur">~25 min</span></div>
+    </div>
+    <div class="service-card rv-3d d6 tilt-card">
+      <div class="svc-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="svc-name">Britje z vročo brisačo</div>
+      <div class="svc-desc">Vrhunsko tradicionalno britje z ravnim britvičem. Sproščujoča obdelava z vročo brisačo.</div>
+      <div class="svc-price"><span class="p-from">od</span><span class="p-num">22</span><span class="p-cur">€</span><span class="p-dur">~40 min</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CURVE services → about -->
+<div class="curve-div curve-dark-to-black">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,60 C360,0 1080,0 1440,60 L1440,60 L0,60 Z" fill="#080808"/>
+  </svg>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about-section" style="position:relative">
+  <div class="sec-num">02</div>
+  <div id="about">
+    <div class="about-img-wrap rv-l">
+      <img class="about-img" src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=800&q=80" alt="Inside AS Gentleman Barber shop" loading="lazy" />
+      <div class="about-badge"><div class="about-badge-num">9+</div><div class="about-badge-txt">Years of craft</div></div>
+      <div class="about-img-accent"></div>
+    </div>
+    <div class="rv-r about-text-col">
+      <div class="sec-label">Naša zgodba</div>
+      <h2 class="sec-title scramble" data-text="VEČ KOT REZ" style="font-family:var(--fh);font-size:clamp(2.5rem,5vw,5rem);letter-spacing:.02em;margin-bottom:1rem">VEČ KOT REZ</h2>
+      <p style="color:var(--gold);font-family:var(--fd);font-size:1.1rem;margin-bottom:1rem;font-style:italic">to je obrt</p>
+      <p class="sec-desc">AS Gentleman Barber je bil ustanovljen z enim prepričanjem: vsak moški si zasluži, da izgleda in se počuti po najboljše. V srcu Ljubljane združujemo tradicionalne tehnike brivstva z modernim čutom za stil.</p>
+      <ul class="about-list">
+        <li><strong>Osebni pristop</strong> — vsak rez se začne s posvetom, da razumemo vaš način življenja</li>
+        <li><strong>Premium izdelki</strong> — uporabljamo le vrhunske profesionalne izdelke za trajen rezultat</li>
+        <li><strong>Spretne roke</strong> — naša ekipa ima skupaj več kot 15 let izkušenj z moško nego</li>
+        <li><strong>Sproščena atmosfera</strong> — prostor, kjer se sprostite in odidete z odličnim videzom</li>
+      </ul>
+      <div style="margin-top:2.5rem"><a href="#booking" class="btn-p"><span>Rezerviraj termin</span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- CURVE about → team -->
+<div class="curve-div curve-black-to-dark">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,0 C360,60 1080,60 1440,0 L1440,60 L0,60 Z" fill="#101010"/>
+  </svg>
+</div>
+
+<!-- ═══ TEAM ═══ -->
+<section id="team" style="padding-top:6rem">
+  <div class="sec-num">03</div>
+  <div style="max-width:1200px;margin:0 auto 4rem">
+    <div class="sec-label">Brivci</div>
+    <h2 class="sec-title scramble" data-text="SPOZNAJ EKIPO" style="font-family:var(--fh);font-size:clamp(3rem,7vw,6rem);letter-spacing:.02em">SPOZNAJ EKIPO</h2>
+  </div>
+  <div class="team-grid">
+    <div class="team-card rv-3d d1">
+      <div class="team-img-wrap">
+        <img class="team-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Armend" loading="lazy" />
+        <div class="team-img-overlay"></div>
+        <div class="team-info">
+          <div class="team-role">Lastnik in vodja salona</div>
+          <div class="team-name">Armend (Armi)</div>
+          <div class="team-exp">9+ let izkušenj</div>
+        </div>
+        <div class="team-socials">
+          <a href="https://www.instagram.com/asgm.ljubljana/" target="_blank" class="tsb" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="team-specs">
+        <span class="spec-tag">Moderne Fade</span><span class="spec-tag">Oblikovanje brade</span><span class="spec-tag">Skin Fade</span><span class="spec-tag">Klasični rezi</span>
+      </div>
+    </div>
+    <div class="team-card rv-3d d2">
+      <div class="team-img-wrap">
+        <img class="team-img" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=80" alt="Karin" loading="lazy" />
+        <div class="team-img-overlay"></div>
+        <div class="team-info">
+          <div class="team-role">Profesionalna brivka</div>
+          <div class="team-name">Karin</div>
+          <div class="team-exp">6+ let izkušenj</div>
+        </div>
+        <div class="team-socials">
+          <a href="https://www.instagram.com/asgm.ljubljana/" target="_blank" class="tsb" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="team-specs">
+        <span class="spec-tag">Natančni rezi</span><span class="spec-tag">Nega brade</span><span class="spec-tag">Teksturiranje</span><span class="spec-tag">Otroški rezi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURVE team → testimonials -->
+<div class="curve-div curve-dark-to-black">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,60 C360,0 1080,0 1440,60 L1440,60 L0,60 Z" fill="#080808"/>
+  </svg>
+</div>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="testimonials">
+  <div class="sec-num">04</div>
+  <div style="max-width:1200px;margin:0 auto 1rem" class="rv-up">
+    <div class="sec-label">Kaj pravijo stranke</div>
+    <h2 class="sec-title scramble" data-text="OCENE" style="font-family:var(--fh);font-size:clamp(3rem,7vw,6rem);letter-spacing:.02em">OCENE</h2>
+  </div>
+  <div class="testi-track-wrap">
+    <div class="testi-track">
+      <!-- 6 cards, duplicated for infinite loop -->
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Armi je pravi umetnik. Dobil sem najboljši fade, kar sem jih kdaj imel, in vzdušje je odlično — brez nepotrebnih stvari, samo dobre vibracije.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=80" alt="Miha" loading="lazy"/></div><div><div class="testi-name">Miha K.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Karin je naredila neverjetno delo z mojo brado. Natančno, detajlno, profesionalno. Nikamor drugam ne grem več.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=80&q=80" alt="Jure" loading="lazy"/></div><div><div class="testi-name">Jure P.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Najboljša brivnica v Ljubljani, brez konkurence. Britje z vročo brisačo je samo po sebi vredno obiska. Neverjetno sproščujoča izkušnja.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt="Luka" loading="lazy"/></div><div><div class="testi-name">Luka N.</div><div class="testi-via">Instagram</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Pripeljala sem sina sem na njegov prvi pravi rez. Karin ga je popolnoma sprostila. Rezultat je bil fantastičen.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80" alt="Ana" loading="lazy"/></div><div><div class="testi-name">Ana M.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Kombinacija fade + brada je absolutno neverjetna. Prideš normalen, odideš kot kralj. Vsakič znova.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80" alt="Rok" loading="lazy"/></div><div><div class="testi-name">Rok V.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Čist prostor, spretni brivci, odlična glasba. Armi točno ve, kaj hočeš, še preden mu razložiš. Zvesta stranka za vedno.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=80&q=80" alt="Tomas" loading="lazy"/></div><div><div class="testi-name">Tomaž B.</div><div class="testi-via">Instagram</div></div></div></div>
+      <!-- duplicate for seamless loop -->
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Armi je pravi umetnik. Dobil sem najboljši fade, kar sem jih kdaj imel, in vzdušje je odlično — brez nepotrebnih stvari, samo dobre vibracije.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=80" alt="Miha" loading="lazy"/></div><div><div class="testi-name">Miha K.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Karin je naredila neverjetno delo z mojo brado. Natančno, detajlno, profesionalno. Nikamor drugam ne grem več.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=80&q=80" alt="Jure" loading="lazy"/></div><div><div class="testi-name">Jure P.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Najboljša brivnica v Ljubljani, brez konkurence. Britje z vročo brisačo je samo po sebi vredno obiska. Neverjetno sproščujoča izkušnja.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt="Luka" loading="lazy"/></div><div><div class="testi-name">Luka N.</div><div class="testi-via">Instagram</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Pripeljala sem sina sem na njegov prvi pravi rez. Karin ga je popolnoma sprostila. Rezultat je bil fantastičen.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80" alt="Ana" loading="lazy"/></div><div><div class="testi-name">Ana M.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Kombinacija fade + brada je absolutno neverjetna. Prideš normalen, odideš kot kralj. Vsakič znova.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80" alt="Rok" loading="lazy"/></div><div><div class="testi-name">Rok V.</div><div class="testi-via">Google ocena</div></div></div></div>
+      <div class="testi-card tilt-card"><div class="testi-quote">"</div><div class="testi-stars"><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg><svg viewBox="0 0 24 24"></svg></div><div class="testi-text">Čist prostor, spretni brivci, odlična glasba. Armi točno ve, kaj hočeš, še preden mu razložiš. Zvesta stranka za vedno.</div><div class="testi-author"><div class="testi-avatar"><img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=80&q=80" alt="Tomas" loading="lazy"/></div><div><div class="testi-name">Tomaž B.</div><div class="testi-via">Instagram</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CURVE testimonials → gallery -->
+<div class="curve-div" style="background:var(--black)">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,0 C360,60 1080,60 1440,0 L1440,60 L0,60 Z" fill="#080808"/>
+  </svg>
+</div>
+
+<!-- ═══ GALLERY (horizontal scroll driven by vertical scroll) ═══ -->
+<div id="gallery">
+  <div class="gallery-sticky" id="gallerySticky">
+    <div class="gallery-track" id="galleryTrack">
+      <div class="gallery-header-panel">
+        <div class="sec-label vis">Naše delo</div>
+        <h2 class="sec-title" style="font-family:var(--fh);font-size:clamp(3rem,6vw,5.5rem);letter-spacing:.02em">NAŠA<br><span class="g">GALERIJA</span></h2>
+        <p class="sec-desc" style="margin-top:1rem">Pogled na obrt.<br>Vsak rez pripoveduje zgodbo.<br><br>Pomakni se za ogled →</p>
+        <div style="margin-top:2rem"><a href="https://www.instagram.com/asgm.ljubljana/" target="_blank" class="btn-o" style="font-size:.72rem">@asgm.ljubljana</a></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=90" style="height:72vh">
+        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=700&q=80" alt="Brivec pri delu" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=1200&q=90">
+        <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=500&q=80" alt="Precision fade" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1622288432450-277d0fef5ed6?w=1200&q=90" style="height:60vh">
+        <img src="https://images.unsplash.com/photo-1622288432450-277d0fef5ed6?w=500&q=80" alt="Modern barbershop" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=1200&q=90">
+        <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=500&q=80" alt="Barber tools" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=1200&q=90" style="height:65vh">
+        <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=500&q=80" alt="Hair styling" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1493256338651-d82f7acb2b38?w=1200&q=90">
+        <img src="https://images.unsplash.com/photo-1493256338651-d82f7acb2b38?w=500&q=80" alt="Interior" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="gal-slide" data-src="https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=1200&q=90" style="height:62vh">
+        <img src="https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=500&q=80" alt="Gentleman style" loading="lazy" />
+        <div class="gal-slide-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+    </div>
+    <div class="gallery-progress">
+      <span class="gp-label" id="gpPct">0%</span>
+      <div class="gp-bar"><div class="gp-fill" id="gpFill"></div></div>
+      <span class="gp-label">100%</span>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev">‹</button>
+  <img src="" id="lbImg" alt="" />
+  <button class="lb-nav lb-next" id="lbNext">›</button>
+</div>
+
+<!-- CURVE gallery → booking -->
+<div class="curve-div curve-black-to-dark">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,0 C360,60 1080,60 1440,0 L1440,60 L0,60 Z" fill="#101010"/>
+  </svg>
+</div>
+
+<!-- ═══ BOOKING ═══ -->
+<section id="booking">
+  <div class="sec-num">05</div>
+  <div class="booking-inner">
+    <div class="rv-l">
+      <div class="sec-label">Termini</div>
+      <h2 class="booking-info" style="font-family:var(--fh);font-size:clamp(3rem,6vw,5rem);letter-spacing:.02em;color:var(--white);margin-bottom:1rem;line-height:1">REZERVIRAJ <span style="color:var(--gold)">TERMIN</span></h2>
+      <p style="color:var(--gray);line-height:1.8;margin-bottom:2rem">Preskočite čakanje — vnaprej rezervirajte termin in se veselite odlične izkušnje.</p>
+      <ul class="bk-hours">
+        <li><span class="day">Ponedeljek – Sreda</span><span class="time">08:00 – 17:00</span></li>
+        <li><span class="day">Četrtek – Petek</span><span class="time">08:00 – 19:00</span></li>
+        <li><span class="day">Sobota</span><span class="time">09:00 – 15:00</span></li>
+        <li><span class="day">Nedelja</span><span class="closed">Zaprto</span></li>
+      </ul>
+    </div>
+    <div class="booking-form rv-r tilt-card" id="bookingFormOuter">
+      <div id="bFormWrap">
+        <div class="form-title">Rezerviraj termin</div>
+        <form id="bookingForm" onsubmit="submitBook(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Ime</label><input type="text" placeholder="Luka" required /></div>
+            <div class="form-group"><label>Priimek</label><input type="text" placeholder="Novak" required /></div>
+          </div>
+          <div class="form-group"><label>E-pošta</label><input type="email" placeholder="luka@email.com" required /></div>
+          <div class="form-group"><label>Telefon</label><input type="tel" placeholder="+386 40 123 456" /></div>
+          <div class="form-row">
+            <div class="form-group"><label>Storitev</label>
+              <select required>
+                <option value="" disabled selected>Izberi storitev</option>
+                <option>Frizura — od €18</option><option>Fade rez — od €20</option>
+                <option>Urejanje brade — od €12</option><option>Lasje + brada — od €28</option>
+                <option>Otroški rez — od €13</option><option>Britje z vročo brisačo — od €22</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Brivec</label>
+              <select>
+                <option value="" disabled selected>Brez preference</option>
+                <option>Armend (Armi)</option><option>Karin</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Datum</label><input type="date" required /></div>
+            <div class="form-group"><label>Čas</label>
+              <select required>
+                <option value="" disabled selected>Izberi čas</option>
+                <option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option>
+                <option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option>
+                <option>12:00</option><option>13:00</option><option>13:30</option><option>14:00</option>
+                <option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option>
+                <option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Opombe (neobvezno)</label><textarea placeholder="Opombe za vašega brivca..."></textarea></div>
+          <button type="submit" class="form-submit"><span>Potrdi rezervacijo →</span></button>
+          <div class="form-note">Termin bomo potrdili po e-pošti v nekaj urah.</div>
+        </form>
+      </div>
+      <div class="form-success" id="fSuccess">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <h3>Zahteva za rezervacijo poslana!</h3>
+        <p>Hvala! Vaš termin bomo kmalu potrdili.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURVE booking → contact -->
+<div class="curve-div curve-dark-to-black">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="60">
+    <path d="M0,60 C360,0 1080,0 1440,60 L1440,60 L0,60 Z" fill="#080808"/>
+  </svg>
+</div>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" style="padding-bottom:0">
+  <div class="sec-num">06</div>
+  <div class="contact-inner">
+    <div class="contact-details rv-l">
+      <div>
+        <div class="sec-label">Najdite nas</div>
+        <h2 class="sec-title scramble" data-text="STOPITE V STIK" style="font-family:var(--fh);font-size:clamp(3rem,6vw,5rem);letter-spacing:.02em">STOPITE V STIK</h2>
+      </div>
+      <div class="contact-item"><div class="ci-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="ci-title">Naslov</div><div class="ci-val">Kotnikova ulica 5<br>1000 Ljubljana, Slovenija</div></div></div>
+      <div class="contact-item"><div class="ci-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.17h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8A16 16 0 0 0 15.2 16.09l.94-.94a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><div class="ci-title">Telefon</div><div class="ci-val"><a href="tel:+38600000000">+386 00 000 000</a></div></div></div>
+      <div class="contact-item"><div class="ci-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="ci-title">Delovni čas</div><div class="ci-val">Pon–Sre: 08:00–17:00<br>Čet–Pet: 08:00–19:00<br>Sob: 09:00–15:00</div></div></div>
+      <div>
+        <div class="ci-title" style="margin-bottom:.75rem">Sledite nam</div>
+        <div class="social-row">
+          <a href="https://www.instagram.com/asgm.ljubljana/" target="_blank" class="soc-btn"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="https://www.facebook.com/asgm.ljubljana/" target="_blank" class="soc-btn"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="contact-map rv-r">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2763.7!2d14.509!3d46.056!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x477acd29a8a92ffd%3A0xb1be8c9e8ea9c5d1!2sKotnikova%20ulica%205%2C%201000%20Ljubljana!5e0!3m2!1sen!2ssi!4v1600000000000" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Location"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">AS<span>GM</span> · Barber Ljubljana</div>
+    <ul class="footer-links">
+      <li><a href="#services">Storitve</a></li><li><a href="#team">Ekipa</a></li>
+      <li><a href="#gallery">Galerija</a></li><li><a href="#booking">Rezerviraj</a></li>
+      <li><a href="#contact">Kontakt</a></li>
+    </ul>
+    <div class="footer-copy">© 2026 AS Gentleman Barber · Kotnikova ulica 5, Ljubljana</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+
+/* ── INTRO ── */
+const intro = document.getElementById('intro');
+const ils   = document.querySelectorAll('.il');
+const iSub  = document.getElementById('introSub');
+const iFill = document.getElementById('introFill');
+
+setTimeout(()=>{ ils.forEach(l=>l.classList.add('in')); iSub.classList.add('in'); }, 100);
+setTimeout(()=>{ iFill.classList.add('run'); }, 300);
+setTimeout(()=>{ intro.classList.add('done'); }, 2600);
+
+/* ── STAR SVGs (filled gold) ── */
+document.querySelectorAll('.testi-stars svg').forEach(s=>{
+  s.setAttribute('viewBox','0 0 24 24');
+  s.setAttribute('fill','#c9a84c');
+  s.innerHTML='<path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>';
+});
+
+/* ── SCROLL PROGRESS ── */
+const spEl = document.getElementById('sp');
+function updateSP(){
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  spEl.style.width=(h>0?window.scrollY/h*100:0)+'%';
+}
+
+/* ── CURSOR ── */
+const cur=document.getElementById('cursor'), ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function animR(){rx+=(mx-rx)*.10;ry+=(my-ry)*.10;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR);})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.classList.add('big');ring.classList.add('big');});
+  el.addEventListener('mouseleave',()=>{cur.classList.remove('big');ring.classList.remove('big');});
+});
+
+/* ── CURSOR TRAIL ── */
+const trail=[];
+for(let i=0;i<8;i++){
+  const d=document.createElement('div');
+  d.className='trail-dot';
+  d.style.cssText=`opacity:${(1-i/8)*.6};width:${4-i*.3}px;height:${4-i*.3}px;transition:opacity .${3+i}s`;
+  document.body.appendChild(d);
+  trail.push({el:d,x:0,y:0});
+}
+let trailMx=0,trailMy=0;
+document.addEventListener('mousemove',e=>{trailMx=e.clientX;trailMy=e.clientY;});
+(function animTrail(){
+  trail.forEach((t,i)=>{
+    const prev=i===0?{x:trailMx,y:trailMy}:trail[i-1];
+    t.x+=(prev.x-t.x)*.35;
+    t.y+=(prev.y-t.y)*.35;
+    t.el.style.left=t.x+'px';
+    t.el.style.top=t.y+'px';
+  });
+  requestAnimationFrame(animTrail);
+})();
+
+/* ── NAV SCROLL ── */
+const nav=document.getElementById('nav');
+function onScroll(){
+  nav.classList.toggle('scrolled',window.scrollY>60);
+  updateSP();
+  parallax();
+  updateGallery();
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+
+/* ── HERO BG + DEPTH TEXT PARALLAX ── */
+function parallax(){
+  const sy=window.scrollY;
+  const bg=document.getElementById('heroBg'),dt=document.getElementById('heroDepth');
+  if(bg) bg.style.transform=`scale(1.04) translateY(${sy*.25}px)`;
+  if(dt) dt.style.transform=`translate(-50%,calc(-50% + ${sy*.1}px))`;
+}
+window.addEventListener('load',()=>document.getElementById('heroBg').classList.add('loaded'));
+
+/* ── INTERSECTION OBSERVER ── */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('vis');
+      if(e.target.classList.contains('scramble')) scramble(e.target);
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.12});
+document.querySelectorAll('.rv-up,.rv-3d,.rv-l,.rv-r,.wr,.sec-label,.about-list li,.scramble').forEach(el=>io.observe(el));
+
+/* ── TEXT SCRAMBLE ── */
+const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function scramble(el){
+  const orig=el.dataset.text||el.textContent;
+  let iter=0;
+  clearInterval(el._si);
+  el._si=setInterval(()=>{
+    el.textContent=orig.split('').map((c,i)=>{
+      if(c===' '||c==='\n') return c;
+      if(i<iter) return c;
+      return CHARS[Math.floor(Math.random()*CHARS.length)];
+    }).join('');
+    iter+=.5;
+    if(iter>orig.length){el.textContent=orig;clearInterval(el._si);}
+  },28);
+}
+
+/* ── COUNTER ANIMATION ── */
+document.querySelectorAll('.stat-num[data-target]').forEach(el=>{
+  const tgt=+el.dataset.target, suf=el.dataset.suffix||'';
+  const dur=1600, start=performance.now();
+  setTimeout(()=>requestAnimationFrame(function tick(now){
+    const t=Math.min((now-start)/dur,1);
+    const ease=1-Math.pow(1-t,3);
+    const val=Math.round(ease*tgt);
+    el.textContent= suf==='K+' ? val+'K+' : val+suf;
+    if(t<1) requestAnimationFrame(tick);
+  }),1000);
+});
+
+/* ── 3D TILT ON CARDS ── */
+document.querySelectorAll('.tilt-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const dx=(e.clientX-r.left-r.width/2)/(r.width/2);
+    const dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+    const mx_=card.classList.contains('booking-form')?4:7;
+    card.style.transform=`perspective(900px) rotateX(${-dy*mx_}deg) rotateY(${dx*mx_}deg) translateZ(6px)`;
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+    card.style.setProperty('--mx','50%');
+    card.style.setProperty('--my','50%');
+  });
+});
+
+/* ── HORIZONTAL GALLERY (scroll-driven) ── */
+const galSection=document.getElementById('gallery');
+const galTrack=document.getElementById('galleryTrack');
+const gpFill=document.getElementById('gpFill');
+const gpPct=document.getElementById('gpPct');
+let galH=0;
+
+function isMobile(){ return window.innerWidth <= 768; }
+function initGallery(){
+  if(isMobile()){ galSection.style.height=''; galH=0; return; }
+  const trackW=galTrack.scrollWidth;
+  const extra=Math.max(0, trackW-window.innerWidth);
+  galSection.style.height=(extra+window.innerHeight)+'px';
+  galH=extra;
+}
+function updateGallery(){
+  if(isMobile()) return;
+  const rect=galSection.getBoundingClientRect();
+  if(rect.bottom<0||rect.top>window.innerHeight) return;
+  const total=galSection.offsetHeight-window.innerHeight;
+  const scrolled=Math.max(0,Math.min(total,-rect.top));
+  const progress=galH>0?scrolled/total:0;
+  galTrack.style.transform=`translateX(${-progress*galH}px)`;
+  const pct=Math.round(progress*100);
+  gpFill.style.width=pct+'%';
+  gpPct.textContent=pct+'%';
+}
+window.addEventListener('load',()=>{ initGallery(); updateGallery(); });
+window.addEventListener('resize',()=>{ initGallery(); updateGallery(); });
+
+/* ── GALLERY LIGHTBOX ── */
+const slides=document.querySelectorAll('.gal-slide');
+const lb=document.getElementById('lightbox'), lbImg=document.getElementById('lbImg');
+const lbClose=document.getElementById('lbClose'), lbPrev=document.getElementById('lbPrev'), lbNext=document.getElementById('lbNext');
+let cur2=0;
+const srcs=Array.from(slides).map(s=>s.dataset.src).filter(Boolean);
+function openLb(i){cur2=i;lbImg.src=srcs[i];lb.classList.add('open');document.body.style.overflow='hidden';}
+function closeLb(){lb.classList.remove('open');document.body.style.overflow='';}
+function prevLb(){cur2=(cur2-1+srcs.length)%srcs.length;lbImg.style.opacity=0;setTimeout(()=>{lbImg.src=srcs[cur2];lbImg.style.opacity=1;},150);}
+function nextLb(){cur2=(cur2+1)%srcs.length;lbImg.style.opacity=0;setTimeout(()=>{lbImg.src=srcs[cur2];lbImg.style.opacity=1;},150);}
+slides.forEach((s,i)=>{ if(s.dataset.src) s.addEventListener('click',()=>openLb(i)); });
+lbClose.addEventListener('click',closeLb);
+lbPrev.addEventListener('click',prevLb);
+lbNext.addEventListener('click',nextLb);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')prevLb();if(e.key==='ArrowRight')nextLb();});
+
+/* ── MOBILE MENU ── */
+window.toggleMM=function(){const m=document.getElementById('mobileMenu'),b=document.getElementById('hamburger');m.classList.toggle('open');b.classList.toggle('open');document.body.style.overflow=m.classList.contains('open')?'hidden':'';};
+window.closeMM=function(){document.getElementById('mobileMenu').classList.remove('open');document.getElementById('hamburger').classList.remove('open');document.body.style.overflow='';};
+
+/* ── BOOKING FORM ── */
+window.submitBook=function(e){e.preventDefault();document.getElementById('bFormWrap').style.display='none';document.getElementById('fSuccess').style.display='block';};
+const di=document.querySelector('input[type="date"]');
+if(di){const t=new Date().toISOString().split('T')[0];di.min=t;di.value=t;}
+
+})();
+</script>
+</body>
+</html>
